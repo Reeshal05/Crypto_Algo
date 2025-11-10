@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptography Demonstration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .result pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: #fee;
+            border-left-color: #f44336;
+            color: #c62828;
+        }
+
+        .success {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+
+        .info-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Cryptography Demonstration</h1>
+            <p>Explore DES Encryption, Diffie-Hellman Key Exchange, and SHA-256 Hashing</p>
+        </header>
+
+        <div class="cards-container">
+            <!-- DES CARD -->
+            <div class="card">
+                <h2>🔒 DES Encryption</h2>
+                <div class="input-group">
+                    <label for="des-key">Encryption Key (8 characters):</label>
+                    <input type="text" id="des-key" placeholder="Enter 8-character key" maxlength="8" value="mykey123">
+                    <p class="info-text">Key must be exactly 8 characters</p>
+                </div>
+                <div class="input-group">
+                    <label for="des-plaintext">Plaintext:</label>
+                    <textarea id="des-plaintext" placeholder="Enter text to encrypt">Hello, World!</textarea>
+                </div>
+                <div class="button-group">
+                    <button onclick="desEncrypt()">🔐 Encrypt</button>
+                    <button onclick="desDecrypt()">🔓 Decrypt</button>
+                </div>
+                <div class="loading" id="des-loading">
+                    <div class="spinner"></div>
+                </div>
+                <div class="result" id="des-result"></div>
+            </div>
+
+            <!-- DIFFIE-HELLMAN CARD -->
+            <div class="card">
+                <h2>🤝 Diffie-Hellman Key Exchange</h2>
+                <div class="input-group">
+                    <label for="dh-prime">Prime Number (p):</label>
+                    <input type="number" id="dh-prime" placeholder="Enter prime number" value="23">
+                    <p class="info-text">A prime number for the calculation</p>
+                </div>
+                <div class="input-group">
+                    <label for="dh-base">Base (g):</label>
+                    <input type="number" id="dh-base" placeholder="Enter base" value="5">
+                    <p class="info-text">Primitive root modulo p</p>
+                </div>
+                <div class="button-group">
+                    <button onclick="dhSimulate()">🔄 Simulate Key Exchange</button>
+                </div>
+                <div class="loading" id="dh-loading">
+                    <div class="spinner"></div>
+                </div>
+                <div class="result" id="dh-result"></div>
+            </div>
+
+            <!-- SHA-256 CARD -->
+            <div class="card">
+                <h2>🔍 SHA-256 Hash</h2>
+                <div class="input-group">
+                    <label for="sha-input">Text to Hash:</label>
+                    <textarea id="sha-input" placeholder="Enter text to generate hash">Cryptography is awesome!</textarea>
+                    <p class="info-text">SHA-256 produces a 256-bit hash value</p>
+                </div>
+                <div class="button-group">
+                    <button onclick="sha256Hash()">⚡ Generate Hash</button>
+                </div>
+                <div class="loading" id="sha-loading">
+                    <div class="spinner"></div>
+                </div>
+                <div class="result" id="sha-result"></div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Built with Flask, Python, and Modern Cryptography Libraries</p>
+            <p>© 2024 Cryptography Demonstration Project</p>
+        </footer>
+    </div>
+
+    <script>
+        // Global variable to store encrypted ciphertext
+        let currentCiphertext = '';
+
+        // DES Encryption
+        async function desEncrypt() {
+            const key = document.getElementById('des-key').value;
+            const plaintext = document.getElementById('des-plaintext').value;
+            const resultDiv = document.getElementById('des-result');
+            const loadingDiv = document.getElementById('des-loading');
+
+            if (key.length !== 8) {
+                showResult('des-result', 'Error: Key must be exactly 8 characters!', true);
+                return;
+            }
+
+            if (!plaintext) {
+                showResult('des-result', 'Error: Please enter plaintext!', true);
+                return;
+            }
+
+            loadingDiv.classList.add('show');
+            resultDiv.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/des/encrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key, plaintext })
+                });
+
+                const data = await response.json();
+                loadingDiv.classList.remove('show');
+
+                if (data.success) {
+                    currentCiphertext = data.ciphertext;
+                    showResult('des-result', `<h3>✅ Encryption Successful</h3><pre>${JSON.stringify(data, null, 2)}</pre>`);
+                } else {
+                    showResult('des-result', `<h3>❌ Encryption Failed</h3><pre>${data.error}</pre>`, true);
+                }
+            } catch (error) {
+                loadingDiv.classList.remove('show');
+                showResult('des-result', `<h3>❌ Error</h3><pre>${error.message}</pre>`, true);
+            }
+        }
+
+        // DES Decryption
+        async function desDecrypt() {
+            const key = document.getElementById('des-key').value;
+            const resultDiv = document.getElementById('des-result');
+            const loadingDiv = document.getElementById('des-loading');
+
+            if (key.length !== 8) {
+                showResult('des-result', 'Error: Key must be exactly 8 characters!', true);
+                return;
+            }
+
+            if (!currentCiphertext) {
+                showResult('des-result', 'Error: Please encrypt something first!', true);
+                return;
+            }
+
+            loadingDiv.classList.add('show');
+            resultDiv.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/des/decrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key, ciphertext: currentCiphertext })
+                });
+
+                const data = await response.json();
+                loadingDiv.classList.remove('show');
+
+                if (data.success) {
+                    showResult('des-result', `<h3>✅ Decryption Successful</h3><pre>${JSON.stringify(data, null, 2)}</pre>`);
+                } else {
+                    showResult('des-result', `<h3>❌ Decryption Failed</h3><pre>${data.error}</pre>`, true);
+                }
+            } catch (error) {
+                loadingDiv.classList.remove('show');
+                showResult('des-result', `<h3>❌ Error</h3><pre>${error.message}</pre>`, true);
+            }
+        }
+
+        // Diffie-Hellman Simulation
+        async function dhSimulate() {
+            const prime = parseInt(document.getElementById('dh-prime').value);
+            const base = parseInt(document.getElementById('dh-base').value);
+            const resultDiv = document.getElementById('dh-result');
+            const loadingDiv = document.getElementById('dh-loading');
+
+            if (isNaN(prime) || isNaN(base) || prime < 2 || base < 2) {
+                showResult('dh-result', 'Error: Prime and base must be numbers >= 2!', true);
+                return;
+            }
+
+            loadingDiv.classList.add('show');
+            resultDiv.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/dh/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prime, base })
+                });
+
+                const data = await response.json();
+                loadingDiv.classList.remove('show');
+
+                if (data.success) {
+                    showResult('dh-result', `<h3>✅ Key Exchange Successful</h3><pre>${JSON.stringify(data, null, 2)}</pre>`);
+                } else {
+                    showResult('dh-result', `<h3>❌ Simulation Failed</h3><pre>${data.error}</pre>`, true);
+                }
+            } catch (error) {
+                loadingDiv.classList.remove('show');
+                showResult('dh-result', `<h3>❌ Error</h3><pre>${error.message}</pre>`, true);
+            }
+        }
+
+        // SHA-256 Hash
+        async function sha256Hash() {
+            const text = document.getElementById('sha-input').value;
+            const resultDiv = document.getElementById('sha-result');
+            const loadingDiv = document.getElementById('sha-loading');
+
+            if (!text) {
+                showResult('sha-result', 'Error: Please enter text to hash!', true);
+                return;
+            }
+
+            loadingDiv.classList.add('show');
+            resultDiv.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/sha256', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+
+                const data = await response.json();
+                loadingDiv.classList.remove('show');
+
+                if (data.success) {
+                    showResult('sha-result', `<h3>✅ Hash Generated</h3><pre>${JSON.stringify(data, null, 2)}</pre>`);
+                } else {
+                    showResult('sha-result', `<h3>❌ Hash Failed</h3><pre>${data.error}</pre>`, true);
+                }
+            } catch (error) {
+                loadingDiv.classList.remove('show');
+                showResult('sha-result', `<h3>❌ Error</h3><pre>${error.message}</pre>`, true);
+            }
+        }
+
+        // Helper function to display results
+        function showResult(elementId, content, isError = false) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.innerHTML = content;
+            resultDiv.className = 'result show' + (isError ? ' error' : ' success');
+        }
+    </script>
+</body>
+</html>
